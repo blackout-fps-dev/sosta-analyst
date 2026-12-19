@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0F14">
+<title>محلل البيانات — تحليل إنتاج ومبيعات</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css?v=32">
+</head>
+<body>
+
+<header class="topbar" id="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 40 40" width="34" height="34" role="img" aria-label="محلل البيانات">
+        <defs><linearGradient id="bmg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#22D3B8"/><stop offset="1" stop-color="#4CC9F0"/></linearGradient></defs>
+        <rect width="40" height="40" rx="11" fill="#101B21"/>
+        <g transform="translate(20,20) scale(1.2) translate(-20,-20)">
+          <rect x="13" y="8.5" width="16" height="16" rx="3.4" fill="#1B2A33"/>
+          <rect x="11" y="11.5" width="16" height="16" rx="3.4" fill="#2A4551"/>
+          <rect x="9" y="15" width="16" height="16" rx="3.4" fill="url(#bmg)"/>
+          <g stroke="#0A0E13" stroke-width="1.5" stroke-linecap="round" opacity=".5">
+            <path d="M12.6 20.6 L22.4 20.6"/><path d="M12.6 23.6 L22.4 23.6"/><path d="M12.6 26.6 L17.2 26.6"/>
+          </g>
+        </g>
+      </svg>
+    </span>
+    <span class="brand-text">
+      <b>محلل البيانات</b>
+      <small id="brandSub">تحليل إنتاج المصانع</small>
+    </span>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn btn-primary btn-sm" id="btnNewFile" type="button">ارفع ملفك</button>
+    <button class="btn btn-ghost btn-sm" id="btnPrintTop" type="button">طباعة</button>
+  </div>
+</header>
+
+<main id="app">
+
+  <!-- ================= START ================= -->
+  <section id="view-start" class="view active">
+    <div class="hero">
+      <h1>ارفع شيت الإنتاج، وخد التحليل جاهز</h1>
+      <p>البرنامج يقرأ الأعمدة بنفسه، يحسب المؤشرات، يرسم الداشبورد التفاعلي، ويكتب تقرير عربي بالتوصيات.</p>
+    </div>
+
+    <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="ارفع ملف Excel أو CSV">
+      <div class="dz-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+      </div>
+      <b>اختار ملف Excel أو CSV</b>
+      <span>.xlsx · .xls · .csv — البيانات تتحلل على تليفونك ومش بتطلع لأي سيرفر</span>
+      <input type="file" id="fileInput" accept=".xlsx,.xls,.xlsm,.csv,.txt" hidden>
+    </div>
+
+    <div class="start-actions">
+      <button class="btn btn-primary" id="btnPick" type="button">اختار ملف من التليفون</button>
+      <button class="btn btn-soft" id="btnSampleProd" type="button">جرّب على شيت إنتاج تجريبي</button>
+      <button class="btn btn-ghost" id="btnSampleSales" type="button">جرّب على شيت مبيعات</button>
+      <a class="btn btn-ghost" href="sample.xlsx" download>نزّل شيت المصنع الجاهز (Excel)</a>
+    </div>
+
+    <div class="grid-3 features">
+      <div class="card mini"><b>قراءة الأعمدة تلقائيًا</b><span>تاريخ، خط، موديل، لون، تشغيلة، كمية، عيوب، توقف، هدف — عربي أو إنجليزي.</span></div>
+      <div class="card mini"><b>داشبورد تفاعلي</b><span>فلترة بالفترة والخط والموديل، وكل رسم بياني بيتغيّر مع الفلتر.</span></div>
+      <div class="card mini"><b>تقرير مكتوب</b><span>ملخص تنفيذي، ملاحظات بالأرقام، وتوصيات قابلة للتنفيذ — جاهز للطباعة.</span></div>
+    </div>
+    <p class="footnote" id="startFoot">آخر ملف: —</p>
+  </section>
+
+  <!-- ================= DASHBOARD ================= -->
+  <section id="view-overview" class="view">
+    <div id="detectBanner"></div>
+
+    <div class="filterbar" id="filterbar">
+      <label class="fld"><span>الفترة</span>
+        <select id="fPeriod">
+          <option value="all">كل الفترة</option>
+          <option value="7">آخر 7 أيام</option>
+          <option value="30">آخر 30 يوم</option>
+          <option value="90">آخر 90 يوم</option>
+          <option value="custom">مخصص…</option>
+        </select>
+      </label>
+      <label class="fld" id="fFromWrap" hidden><span>من</span><input type="date" id="fFrom"></label>
+      <label class="fld" id="fToWrap" hidden><span>إلى</span><input type="date" id="fTo"></label>
+      <label class="fld"><span id="lblLine">الخط</span><select id="fLine"></select></label>
+      <label class="fld"><span id="lblStyle">الموديل</span><select id="fStyle"></select></label>
+      <label class="fld"><span>اللون</span><select id="fColor"></select></label>
+      <label class="fld" id="fShiftWrap"><span>الوردية</span><select id="fShift"></select></label>
+      <button class="btn btn-ghost btn-sm" id="btnResetFilters" type="button">إلغاء الفلاتر</button>
+    </div>
+
+    <div id="attention" class="attention"></div>
+
+    <div id="recs" class="recs"></div>
+
+    <div class="compare-note" id="compareNote"></div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <div class="card chart-card">
+      <div class="card-head"><h2 id="trendTitle">الإنتاج اليومي</h2><span class="hint" id="trendHint"></span></div>
+      <div class="chart" id="chartTrend"></div>
+    </div>
+
+    <div class="two-col">
+      <div class="card chart-card">
+        <div class="card-head"><h2 id="linesTitle">الإنتاج لكل خط</h2><span class="hint">اضغط على خط لفلترته</span></div>
+        <div class="chart" id="chartLines"></div>
+      </div>
+      <div class="card chart-card">
+        <div class="card-head"><h2>جودة الإنتاج</h2><span class="hint" id="qualityHint"></span></div>
+        <div class="chart" id="chartQuality"></div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card chart-card">
+        <div class="card-head"><h2>توزيع الموديلات</h2><span class="hint">حصة كل موديل من الإنتاج</span></div>
+        <div class="chart" id="chartStyles"></div>
+      </div>
+      <div class="card chart-card">
+        <div class="card-head"><h2>الألوان</h2><span class="hint">أكثر الألوان إنتاجًا</span></div>
+        <div class="chart" id="chartColors"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ANALYSIS ================= -->
+  <section id="view-analysis" class="view">
+    <div class="card chart-card">
+      <div class="card-head"><h2 id="weeklyTitle">الإنتاج الأسبوعي مقابل الهدف</h2><span class="hint" id="weeklyHint"></span></div>
+      <div class="chart" id="chartWeekly"></div>
+    </div>
+    <div class="two-col">
+      <div class="card chart-card">
+        <div class="card-head"><h2>أنواع العيوب</h2><span class="hint">أكبر مصادر الهالك</span></div>
+        <div class="chart" id="chartDefects"></div>
+      </div>
+      <div class="card chart-card">
+        <div class="card-head"><h2>وقت التوقف لكل خط</h2><span class="hint">ساعات ضائعة</span></div>
+        <div class="chart" id="chartDowntime"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>جدول مقارنة الخطوط</h2><span class="hint">اضغط على صف لفلترة الخط</span></div>
+      <div class="tablewrap" id="tableLines"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>أداء الموديلات</h2><span class="hint">إنتاج، عيوب، ونسبة إنجاز</span></div>
+      <div class="tablewrap" id="tableStyles"></div>
+    </div>
+  </section>
+
+  <!-- ================= REPORT ================= -->
+  <section id="view-report" class="view">
+    <div class="report-toolbar">
+      <button class="btn btn-primary" id="btnPrint" type="button">طباعة / حفظ PDF</button>
+      <button class="btn btn-soft" id="btnCopyReport" type="button">نسخ نص التقرير</button>
+      <span class="hint" id="reportStamp"></span>
+    </div>
+    <article class="report" id="reportBody"></article>
+  </section>
+
+  <!-- ================= FABRICS ================= -->
+  <section id="view-fabrics" class="view">
+    <div id="waste"></div>
+    <div id="fabrics"></div>
+  </section>
+
+  <!-- ================= ASSISTANT ================= -->
+  <section id="view-assistant" class="view">
+    <div class="card assistant-card">
+      <div class="card-head"><h2>اسأل عن بياناتك</h2><span class="hint">كل إجابة محسوبة من الشيت — مفيش تخمين</span></div>
+      <div class="chat" id="chat"></div>
+      <div class="chips" id="chatChips"></div>
+      <form class="ask" id="askForm" autocomplete="off">
+        <input id="askInput" type="text" placeholder="اكتب سؤالك… مثال: مين أكتر خط عيوبه؟" aria-label="سؤالك">
+        <button class="btn btn-primary" type="submit">اسأل</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= DATA ================= -->
+  <section id="view-data" class="view">
+    <div class="card">
+      <div class="card-head"><h2>الأعمدة اللي اتقرأت</h2><span class="hint">لو عمود اتقرأ غلط، غيّره وأعد التحليل</span></div>
+      <div class="mapgrid" id="mapGrid"></div>
+      <div class="map-actions">
+        <button class="btn btn-primary btn-sm" id="btnRemap" type="button">إعادة التحليل بالأعمدة دي</button>
+        <button class="btn btn-ghost btn-sm" id="btnAutoMap" type="button">رجّع القراءة التلقائية</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>عيّنة من البيانات</h2><span class="hint" id="rowsHint"></span></div>
+      <div class="tablewrap" id="tableRows"></div>
+    </div>
+  </section>
+
+</main>
+
+<nav class="tabbar" id="tabbar" hidden>
+  <button data-view="overview" class="tab active" type="button"><span class="ti">◧</span>نظرة عامة</button>
+  <button data-view="analysis" class="tab" type="button"><span class="ti">◫</span>التحليل</button>
+  <button data-view="fabrics" class="tab" type="button"><span class="ti">▧</span>أقمشة</button>
+  <button data-view="assistant" class="tab" type="button"><span class="ti">✳</span>مساعد</button>
+  <button data-view="report" class="tab" type="button"><span class="ti">▤</span>التقرير</button>
+  <button data-view="data" class="tab" type="button"><span class="ti">▦</span>البيانات</button>
+</nav>
+
+<div id="toast" class="toast" hidden></div>
+<div id="loading" class="loading" hidden><div class="spinner"></div><span id="loadingText">بيقرأ الملف…</span></div>
+
+<script src="xlsx.full.min.js?v=32"></script>
+<script src="data.js?v=32"></script>
+<script src="charts.js?v=32"></script>
+<script src="kpis.js?v=32"></script>
+<script src="assistant.js?v=32"></script>
+<script src="app.js?v=32"></script>
+
+<script>
+(function(){
+  function go(){
+    fetch('sample.xlsx').then(function(r){return r.arrayBuffer();}).then(function(buf){
+      var f=new File([buf],'شيت-الإنتاج-والقماش.xlsx',{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+      var dt=new DataTransfer(); dt.items.add(f);
+      var inp=document.getElementById('fileInput');
+      if(!inp) return;
+      inp.files=dt.files;
+      inp.dispatchEvent(new Event('change',{bubbles:true}));
+    }).catch(function(e){console.warn('sample load failed',e);});
+  }
+  if(document.readyState==='complete') setTimeout(go,300);
+  else window.addEventListener('load',function(){setTimeout(go,300);});
+})();
+</script>
+</body>
+</html>
